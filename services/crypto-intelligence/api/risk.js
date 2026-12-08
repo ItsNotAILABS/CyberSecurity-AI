@@ -1,0 +1,1 @@
+import {respond,risk,phi} from '../lib/core.js';export default (req,res)=>respond(req,res,'GET',()=>{const get=(k,d)=>{let v=req.query[k];if(v===undefined)return d;if(typeof v!=='string'||v.trim()==='')throw Error('invalid query');return Number(v);};return risk(get('n',64),get('t',1/phi),get('m',32),get('q',1));});

@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {generateKeyPairSync,sign} from 'node:crypto';import {risk,phi,leafHash,nodeHash,inclusion,signature} from '../lib/core.js';
+const h=b=>b.toString('hex');
+function split(n){let k=1;while(k*2<n)k*=2;return k;}
+function tree(a){if(a.length===1)return a[0];let k=split(a.length);return nodeHash(tree(a.slice(0,k)),tree(a.slice(k)));}
+function proof(a,i){if(a.length===1)return [];let k=split(a.length);return i<k?[...proof(a.slice(0,k),i),h(tree(a.slice(k)))]:[...proof(a.slice(k),i-k),h(tree(a.slice(0,k)))];}
+for(let n=1;n<=20;n++)for(let i=0;i<n;i++)test('inclusion '+n+'/'+i,()=>{let a=Array.from({length:n},(_,j)=>leafHash(Buffer.from('leaf-'+j)));let b={leafDigest:h(a[i]),root:h(tree(a)),index:i,size:n,path:proof(a,i)};assert.equal(inclusion(b),true);assert.equal(inclusion({...b,root:'00'.repeat(32)}),false);assert.equal(inclusion({...b,path:[...b.path,'00'.repeat(32)]}),false);if(b.path.length)assert.equal(inclusion({...b,path:b.path.slice(1)}),false);});
+test('risk bound',()=>{let r=risk();assert.ok(r.upperBound>0&&r.upperBound<1e-8);assert.ok(risk(128).upperBound<r.upperBound);assert.ok(risk(64,1/phi,32,100).multiAttemptUpperBound>=r.upperBound);assert.throws(()=>risk(0));assert.throws(()=>risk(64,NaN));});
+test('RFC8032 empty message vector',()=>{let b={publicKey:'d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a',signature:'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b',messageHex:''};assert.equal(signature(b),true);assert.equal(signature({...b,messageHex:'00'}),false);});
+test('generated signature',()=>{let {publicKey,privateKey}=generateKeyPairSync('ed25519');let msg=Buffer.from('public commitment');let b={publicKey:h(publicKey.export({format:'der',type:'spki'}).subarray(-32)),signature:h(sign(null,msg,privateKey)),messageHex:h(msg)};assert.equal(signature(b),true);assert.equal(signature({...b,messageHex:'00'}),false);assert.throws(()=>signature({...b,signature:'zz'}));});
+test('invalid proof',()=>assert.throws(()=>inclusion({size:0,index:0,path:[]})));
