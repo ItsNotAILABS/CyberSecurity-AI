@@ -1,0 +1,1 @@
+import {respond} from '../lib/core.js';export default (req,res)=>respond(req,res,'GET',()=>({service:'Medina Cryptographic Intelligence',version:'0.1.0',mode:'public-stateless-verification',custody:false,authentication:false,algorithms:['SHA-256/RFC9162','Ed25519/RFC8032','GKP-iid-bound'],researchOnly:['GKP','NOVA custom encryption']}));
