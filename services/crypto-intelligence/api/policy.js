@@ -1,0 +1,1 @@
+import {respond} from '../lib/core.js';import {policy} from '../public/crypto.mjs';export default (req,res)=>respond(req,res,'GET',()=>policy(req.query.purpose));

@@ -1,13 +1,14 @@
 {
   "name": "medina-crypto-intelligence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "npm test"
+    "build": "npm test",
+    "benchmark": "node tools/benchmark.mjs"
   }
 }
