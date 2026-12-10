@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Medina Cryptographic Intelligence",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Public verification only. Never send secrets."
   },
   "servers": [

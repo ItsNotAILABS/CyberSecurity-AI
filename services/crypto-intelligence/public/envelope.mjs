@@ -3,7 +3,7 @@ const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
 const SUITE='AES-256-GCM+AES-256-GCM-KW',ITER=600000,MAX=8*1024*1024,META=4096;
 const rand=n=>crypto.getRandomValues(new Uint8Array(n));
 const hexTable=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0'));
-const hex=a=>Array.from(new Uint8Array(a),x=>hexTable[x]).join('');
+const hex=a=>{const b=new Uint8Array(a),chunks=[];for(let i=0;i<b.length;i+=16384)chunks.push(Array.from(b.subarray(i,i+16384),x=>hexTable[x]).join(''));return chunks.join('');};
 function unhex(s,n,max=n){if(typeof s!=='string'||s.length%2||s.length>max*2||(n!==null&&s.length!==n*2)||!/^[0-9a-f]*$/.test(s))throw Error('Malformed envelope encoding');const a=new Uint8Array(s.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(s.slice(i*2,i*2+2),16);return a;}
 const aad=a=>te.encode(JSON.stringify(a));
 const hash=async a=>hex(await crypto.subtle.digest('SHA-256',a));
