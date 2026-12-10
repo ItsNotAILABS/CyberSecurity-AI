@@ -1,0 +1,2 @@
+export function client(base=''){async function call(path,body){const r=await fetch(base.replace(/\/$/,'')+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('API '+r.status);return r.json();}return {health:()=>call('/api/health'),risk:(n=64,t=(Math.sqrt(5)-1)/2,m=32,q=1)=>call('/api/risk?'+new URLSearchParams({n,t,m,q})),verify:p=>call('/api/verify',p),policy:purpose=>call('/api/policy?'+new URLSearchParams({purpose}))};}
+export const api=client();

@@ -1,0 +1,180 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Medina Cryptographic Intelligence",
+    "version": "0.2.0",
+    "description": "Public verification only. Never send secrets."
+  },
+  "servers": [
+    {
+      "url": "https://medina-crypto-intelligence.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Capabilities"
+          }
+        }
+      }
+    },
+    "/api/risk": {
+      "get": {
+        "parameters": [
+          {
+            "name": "n",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 64
+            }
+          },
+          {
+            "name": "t",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 0.6180339887498948
+            }
+          },
+          {
+            "name": "m",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 32
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IID bound"
+          },
+          "400": {
+            "description": "Invalid parameters"
+          }
+        }
+      }
+    },
+    "/api/policy": {
+      "get": {
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "storage",
+                "signature",
+                "commitment",
+                "pq",
+                "threshold"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policy"
+          },
+          "400": {
+            "description": "Invalid purpose"
+          }
+        }
+      }
+    },
+    "/api/verify": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "leafDigest",
+                      "root",
+                      "index",
+                      "size",
+                      "path"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "merkle-inclusion"
+                      },
+                      "leafDigest": {
+                        "type": "string",
+                        "pattern": "^[a-fA-F0-9]{64}$"
+                      },
+                      "root": {
+                        "type": "string",
+                        "pattern": "^[a-fA-F0-9]{64}$"
+                      },
+                      "index": {
+                        "type": "integer"
+                      },
+                      "size": {
+                        "type": "integer"
+                      },
+                      "path": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "publicKey",
+                      "signature",
+                      "messageHex"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "ed25519"
+                      },
+                      "publicKey": {
+                        "type": "string"
+                      },
+                      "signature": {
+                        "type": "string"
+                      },
+                      "messageHex": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result, not authorization"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    }
+  }
+}
